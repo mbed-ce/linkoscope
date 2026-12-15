@@ -39,8 +39,4 @@ jobs:
 
     - name: Check Types with Basedpyright
       run: |
-        poetry run mypy -p cy_serial_bridge
-
-    - name: Lint with Pyright
-      run: |
-        poetry run pyright
+        uv run --frozen basedpyright
