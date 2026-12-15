@@ -15,11 +15,11 @@ class InputSection:
     """ Name of the input section, e.g. ".text.foo" or "*fill*" """
 
     object_file_name: str | None
-    """ Either the name of the object file this section came from, or
+    """ Either the name (with extension) of the object file this section came from, or
         None if there is no object file. """
 
     archive_file_name: str | None
-    """ If this section is from an object in an archive file, this gives the name of the archive file. """
+    """ If this section is from an object in an archive file, this gives the name (with extension) of the archive file. """
 
     vma: int
     """ The VMA of this section (address it will be at when the app runs) """

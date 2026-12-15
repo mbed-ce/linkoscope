@@ -1,4 +1,5 @@
 import pathlib
+from io import TextIOBase
 from typing import Literal, TextIO
 
 import linkoscope.gnu_map_file_parser as gnu_map_file_parser  # noqa: PLR0402
@@ -21,7 +22,7 @@ def parse_map(map_file: pathlib.Path | str | TextIO, toolchain: ToolchainType = 
     :raises: linkoscope.MapFileParseError on failure.
     """
     # Open file
-    opened_map_file = map_file if isinstance(map_file, TextIO) else open(map_file, encoding="utf-8")  # noqa: SIM115, PTH123
+    opened_map_file = map_file if isinstance(map_file, (TextIO, TextIOBase)) else open(map_file, encoding="utf-8")  # noqa: PTH123, SIM115
 
     with opened_map_file:
         if toolchain == "gnu":

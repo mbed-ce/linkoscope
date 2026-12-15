@@ -50,7 +50,7 @@ _______________________________________________________________________________
 
 ## [0.1.0] - 2026-12-15
 
-Initial release. Supports parsing input sections from GNU-style map files.
+Initial release. Supports parsing input and output sections from GNU-style map files.
 
 [CHANGELOG.md]: https://keepachangelog.com/en/1.1.0/
 [Semantic Versioning]: http://semver.org/

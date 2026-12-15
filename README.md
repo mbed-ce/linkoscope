@@ -10,7 +10,7 @@ At a very high level, the linker is a build step that transforms your code from 
  - Detecting errors (multiply defined or missing functions)
  - Removing "dead" code and data that is not used in the application
  - Collating all of the application's code together into a single file
- - Deciding where in that single file each code and data item should be located. (this is often done through a linker script).
+ - Deciding where in application memor each code and data item should be located. (this is often done through a linker script).
 
 In the GNU toolchain, the linker is the `ld` program, which is often called via the C/C++ compiler in the last step of the build.
 
@@ -45,7 +45,13 @@ Before we go any further, we need to define some terms that are commonly used ar
   - For example, if my source file includes a header for another source file and uses functions from the other source file, the object file would contain undefined references to functions from that source file, which the linker would have to resolve
   - Object files are usually in ELF format, though they are not generally referred to as "ELF files"
   - Note: Object files have absolutely nothing whatsoever to do with C++ objects. The two usages of the term "object" are completely unrelated. Object files might sometimes contain the code for C++ class methods, but that's about it.
-- **Application ELF:** An ELF file containing a complete, linked application. This is the result of running the linker on a collection of .o files. An application ELF file contains the complete machine code that will be run by the CPU, but also additional data such as a symbol to address mapping and debug information for the code.
+- **Archive File** (aka **Static Library**): A file, usually ending in .a or .lib, which contains multiple object files bundled together. This is a fairly un-sophisticated format which is little more than a zip file containing a bunch of object files.
+  - Archive files are produced by the archiver (e.g. `ar`), not the linker.
+- **Application ELF:** An ELF file (or your OS's equivalent) containing a complete, linked application. This is the result of running the linker on a collection of .o files. An application ELF file contains the complete machine code that will be run by the CPU, but also additional data such as a symbol to address mapping and debug information for the code.
+  - For bare-metal usage, application ELFs usually use the extension `.elf`, but others are also used.
+  - For desktop usage, application ELFs usually have no file extension.
+- **Shared Library:** An ELF file (or your OS's equivalent) containing a complete linked library. Unlike a static library, shared libraries consist of object files linked together into a single memory space, just like an application.
+  - Shared libraries usually use the file extensions `.so`, `.dylib`, or `.dll`.
 - **Section:** A logical region of an elf or object file. Each section has a specific name and occupies contiguous memory. This is a vague definition, but that's because this term is vague when used by itself.
 - **Input Section:** A section from an object file that is fed into the linker. Each input section has a specific name and contains one or more symbols.
 - **Output Section:** A section of an application ELF file with a defined name, size, and addresses in memory.
@@ -55,3 +61,105 @@ Before we go any further, we need to define some terms that are commonly used ar
 - **LMA:** The address that an output section is loaded from in memory when the application boots.
   - On bare-metal development, this is generally the flash address where the section will be loaded from.
   - For sections which are not loaded from anywhere (e.g. sections that are zero-initialized at boot), the LMA is generally considered to be the same as the VMA (indicating "no LMA")
+
+## Basic Usage
+
+Now you should be equipped to understand what this library actually does. Link-o-scope parses the map file that results from the application ELF file being linked, and gives you a list of all the input and output sections.
+
+For output sections, we provide:
+- Section name
+- VMA to LMA offset of the section
+
+For input sections, we provide:
+- Section name
+- Object file and/or archive file name
+- VMA
+- Size
+- Output section that the input section was allocated to
+- Name and address of each symbol contained in the section
+
+Currently, there is one primary entry point, `linkoscope.parse_map()`, which converts a map file into a parsed structure.
+
+## Example
+
+Here's a basic map file:
+
+```
+Linker script and memory map
+.text           0x60021d00    0x45110
+
+# Section containing multiple symbols
+# (code compiled without -ffunction-sections)
+ .text          0x10000000        0x4 foo/bar/testObj1.obj
+                0x10000000                sym1
+                0x10000002                sym2
+
+# Section containing just one symbol
+ .text.otherTextSection
+                o0x10000004        0x3 foo/bar/testObj2.o
+                0x10000004                sym3
+
+# Fill section
+ *fill*         0x10000007        0x1
+
+# Same as above but with a .a file
+ .text.yetAnotherInputSection
+                0x10000008        0x4 foo/bar/libbaz.a(testObj3.o)
+                0x10000008                sym4
+```
+
+We can parse this like so:
+```python
+import linkoscope
+
+linkoscope.parse_map("/path/to/example_mem.map")
+```
+
+yielding:
+```python
+MapFile(
+    input_sections={
+        "*fill*": InputSection(
+            name="*fill*",
+            object_file_name=None,
+            archive_file_name=None,
+            vma=268435463,
+            size=1,
+            output_section=".text",
+            symbols=[],
+        ),
+        ".text": InputSection(
+            name=".text",
+            object_file_name="testObj1.obj",
+            archive_file_name=None,
+            vma=268435456,
+            size=4,
+            output_section=".text",
+            symbols=[(268435456, b"sym1"), (268435458, b"sym2")],
+        ),
+        ".text.otherTextSection": InputSection(
+            name=".text.otherTextSection",
+            object_file_name="testObj2.o",
+            archive_file_name=None,
+            vma=268435460,
+            size=3,
+            output_section=".text",
+            symbols=[(268435460, b"sym3")],
+        ),
+        ".text.yetAnotherInputSection": InputSection(
+            name=".text.yetAnotherInputSection",
+            object_file_name="testObj3.o",
+            archive_file_name="libbaz.a",
+            vma=268435464,
+            size=4,
+            output_section=".text",
+            symbols=[(268435464, b"sym4")],
+        ),
+    },
+    output_sections={".text": OutputSection(name=".text", vma_to_lma_offset=0)},
+)
+```
+
+Easy access to this information should allow one to implement all sorts of interesting memory benchmarking, code introspection, and binary analysis tools!
+
+**Note:** To use the full functionality of this library, it is highly recommended to compile with the `-ffunction-sections` and `-fdata-sections` options (for GNU). These options tell the compiler to place each function and global in its own input section for the linker. Otherwise, you will likely see tons of symbols jammed together within a small number of input sections, and you will not have as much visibility into how they are laid out.
