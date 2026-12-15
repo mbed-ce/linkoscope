@@ -86,7 +86,9 @@ select = [
 
 # Allow automatic fixes for the following
 extend-safe-fixes = [
-    "TC002"  # Type checking blocks
+    "TC002",  # Type checking blocks
+    "W293", # Blank line contains whitespace
+    "W291", # Trailing whitespace
 ]
 
 ignore = [

@@ -21,7 +21,7 @@ from __future__ import annotations
 import pathlib
 import warnings
 
-from linkoscope.types import InputSection, MapFileParseError
+from linkoscope.types import InputSection, MapFile, MapFileParseError, OutputSection
 
 """
  memap term glossary, for code reviewers and for developers working on this script
@@ -209,7 +209,7 @@ def parse_symbol_line(line: str) -> tuple[int | None, str | None]:
     return None, None
 
 
-def parse_mapfile(file_desc: TextIO) -> list[InputSection]:
+def parse_mapfile(file_desc: TextIO) -> MapFile:
     """
     Main logic to decode gcc map files
 
@@ -219,11 +219,11 @@ def parse_mapfile(file_desc: TextIO) -> list[InputSection]:
     # GCC can put the section/symbol info on its own line or on the same line as the size and address.
     # So since this is a line oriented parser, we have to remember the most recently seen input & output
     # section name for later.
-    current_output_section = "unknown"
-    current_output_section_addr_offset = 0
-    current_input_section = "unknown"
+    current_output_section_name = "unknown"
+    current_input_section_name = "unknown"
 
-    sections: list[InputSection] = []
+    output_sections: dict[str, OutputSection] = {}
+    input_sections: dict[str, InputSection] = {}
 
     seen_mem_map_header = False
 
@@ -247,38 +247,40 @@ def parse_mapfile(file_desc: TextIO) -> list[InputSection]:
             next_section = check_new_output_section(line)
             if next_section is not None:
                 # Output section
-                current_output_section, current_output_section_addr_offset = next_section
+                current_output_section_name = next_section[0]
+                output_sections[current_output_section_name] = OutputSection(
+                    current_output_section_name, next_section[1]
+                )
             else:
                 next_input_section = check_input_section(line)
                 if next_input_section is not None:
                     # Input section (part 1)
-                    current_input_section = next_input_section
+                    current_input_section_name = next_input_section
 
                 # Check for input section part 2 (might be on same line or next line)
                 object_name, archive_name, symbol_start_addr, symbol_size = parse_section(line)
 
                 if object_name or symbol_size:
                     # Input section part 2 found.  Add section
-                    sections.append(
-                        InputSection(
-                            name=current_input_section,
-                            object_file_name=object_name,
-                            archive_file_name=archive_name,
-                            vma=symbol_start_addr,
-                            size=symbol_size,
-                            output_section=current_output_section,
-                            output_section_vma_to_lma_offset=current_output_section_addr_offset,
-                        )
+                    input_sections[current_input_section_name] = InputSection(
+                        name=current_input_section_name,
+                        object_file_name=object_name,
+                        archive_file_name=archive_name,
+                        vma=symbol_start_addr,
+                        size=symbol_size,
+                        output_section=current_output_section_name,
                     )
 
                 else:
                     # Check for symbol name
                     symbol_address, symbol_name = parse_symbol_line(line)
                     if symbol_address is not None and symbol_name is not None:
-                        sections[-1].symbols.append((symbol_address, symbol_name.encode("ASCII")))
+                        input_sections[current_input_section_name].symbols.append(
+                            (symbol_address, symbol_name.encode("ASCII"))
+                        )
 
         if not seen_mem_map_header:
             message = "Specified file does not appear to be a GNU linker map"
             raise MapFileParseError(message)
 
-    return sections
+    return MapFile(input_sections, output_sections)

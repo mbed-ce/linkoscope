@@ -1,4 +1,5 @@
 import dataclasses
+from typing import Any
 
 
 @dataclasses.dataclass
@@ -14,7 +15,7 @@ class InputSection:
     """ Name of the input section, e.g. ".text.foo" or "*fill*" """
 
     object_file_name: str | None
-    """ Either the name of the object file, or
+    """ Either the name of the object file this section came from, or
         None if there is no object file. """
 
     archive_file_name: str | None
@@ -27,15 +28,48 @@ class InputSection:
     """ How much space the input section takes up in the output file. """
 
     output_section: str
-    """ Section of the output elf file that this input section ended up in.
-        This will correspond to a top-level section defined in the linker script. """
-
-    output_section_vma_to_lma_offset: int
-    """ VMA to LMA offset of the output section. """
+    """ Section of the output elf file that this input section ended up in. """
 
     symbols: list[tuple[int, bytes]] = dataclasses.field(default_factory=list)
     """ Map of VMA addresses to (mangled) symbol names in this input section.
         Note: This is NOT a dict because multiple symbols can have the same address. """
+
+
+@dataclasses.dataclass
+class OutputSection:
+    """
+    Information about one output section in the linker map file.
+
+    Each output section corresponds to a top-level section defined in the linker script.
+    """
+
+    name: str
+    """ Name of the output section, e.g. '.text' """
+
+    vma_to_lma_offset: int | None
+    """
+    VMA to LMA offset of the output section, if known.
+
+    Note that toolchains other than GNU may not include this information in the map file.
+    """
+
+
+@dataclasses.dataclass
+class MapFile:
+    input_sections: dict[str, InputSection]
+    """ Input sections in the map file. """
+
+    output_sections: dict[str, OutputSection]
+    """ Output sections in the map file. """
+
+    def asdict(self) -> dict[str, Any]:
+        """
+        Convert the parsed map to a dict representation.
+        """
+        return {
+            "input_sections": {name: dataclasses.asdict(sect) for name, sect in self.input_sections.items()},
+            "output_sections": {name: dataclasses.asdict(sect) for name, sect in self.output_sections.items()},
+        }
 
 
 class MapFileParseError(RuntimeError):
