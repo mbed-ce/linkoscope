@@ -48,6 +48,13 @@ Lorem Ipsum dolor sit amet.
 
 _______________________________________________________________________________
 
+## [0.1.1] - 2026-12-15
+
+- Added `py.typed`
+- Fixed missing exports in `__init__.py`
+
+_______________________________________________________________________________
+
 ## [0.1.0] - 2026-12-15
 
 Initial release. Supports parsing input and output sections from GNU-style map files.
