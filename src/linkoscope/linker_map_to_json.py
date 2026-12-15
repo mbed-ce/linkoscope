@@ -1,9 +1,10 @@
 import dataclasses
 import json
 import pathlib
-from typing import Annotated, Any, override
+from typing import Annotated, Any
 
 import cyclopts
+from typing_extensions import override
 
 from linkoscope.linkoscope import ToolchainType, parse_sections
 

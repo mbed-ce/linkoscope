@@ -107,13 +107,15 @@ def test_empty_file_raises_error() -> None:
     with pytest.raises(MapFileParseError):
         linkoscope.parse_sections(THIS_SCRIPT_DIR / "blank_file.txt")
 
+
 def test_smoke_parse_mbed_map_file() -> None:
     """
     Smoke test: Verify that parsing an Mbed map file produces the historic result.
     """
-
     with tempfile.TemporaryDirectory() as tmpdir:
         tmpfile_path = pathlib.Path(tmpdir) / "parsed_map.json"
         linker_map_to_json(THIS_SCRIPT_DIR / "smoke" / "mbed_example_map_file.map", tmpfile_path)
 
-        assert tmpfile_path.read_text(encoding="utf-8") == (THIS_SCRIPT_DIR / "smoke" / "mbed_example_map_file.json").read_text(encoding="utf-8")
+        assert tmpfile_path.read_text(encoding="utf-8") == (
+            THIS_SCRIPT_DIR / "smoke" / "mbed_example_map_file.json"
+        ).read_text(encoding="utf-8")
