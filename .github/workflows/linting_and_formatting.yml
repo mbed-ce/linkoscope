@@ -1,0 +1,46 @@
+# This workflow runs linters and formatters
+
+name: Ruff
+
+on:
+  push:
+    branches:
+      - '**'
+
+jobs:
+  format-and-lint:
+    runs-on: ubuntu-latest
+    steps:
+
+    - name: Checkout repository
+      uses: actions/checkout@v7
+
+    - name: "Install uv"
+      uses: astral-sh/setup-uv@v10
+      with:
+        version: latest-known
+        require-checksums: true
+
+    - name: Set up Python
+      run: uv python install
+
+    - name: Install library and dependencies
+      run: |
+        uv sync
+
+    - name: Check UV lock
+      run: |
+        uv lock --check
+
+    - name: Lint and Format with Ruff
+      run: |
+        uv run --frozen ruff format --diff
+        uv run --frozen ruff check --fix
+
+    - name: Check Types with Basedpyright
+      run: |
+        poetry run mypy -p cy_serial_bridge
+
+    - name: Lint with Pyright
+      run: |
+        poetry run pyright

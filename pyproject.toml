@@ -1,0 +1,132 @@
+[project]
+name = "linkoscope"
+version = "0.1.0"
+description = "A simple, friendly linker map file parser. Lets you examine how the linker linked your application."
+readme = "README.md"
+authors = [
+    { name = "Jamie Smith", email = "jsmith@crackofdawn.onmicrosoft.com" }
+]
+requires-python = ">=3.10"
+dependencies = [
+    "cyclopts>=4.0"
+]
+
+[project.scripts]
+linker_map_to_json = "linkoscope.linker_map_to_json:main"
+
+[build-system]
+requires = ["uv_build>=0.13.15,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "basedpyright>=1.40.2",
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
+
+[tool.ruff]
+line-length = 120
+show-fixes = true
+src = ['src',]
+
+[tool.ruff.lint]
+select = [
+    'A',    # Builtins
+    'ANN',  # Annotations
+    'ARG',  # Unused arguments
+    'B',    # Bugbear
+    'BLE',  # Blind except
+    'C4',   # Comprehensions
+    'C90',  # mccabe
+    'COM',  # Commas
+    'D2',   # Docstring conventions
+    'DTZ',  # Datetimes
+    'EM',   # Error messages
+    'ERA',  # Commented-out code
+    'EXE',  # Executable
+    'F',    # Pyflakes
+    'FA',   # __future__ annotations
+    'FLY',  # F-strings
+    # 'FURB', # Refurb
+    'G',    # Logging format
+    'I',    # Isort
+    'ICN',  # Import conventions
+    'INP',  # Disallow PEP-420 (Implicit namespace packages)
+    'INT',  # gettext
+    'ISC',  # Implicit str concat
+    # 'LOG',  # Logging
+    'N',    # PEP-8 Naming
+    'NPY',  # Numpy
+    'PERF', # Unnecessary performance costs
+    'PGH',  # Pygrep hooks
+    'PIE',  # Unnecessary code
+    'PL',   # Pylint
+    'PT',   # Pytest
+    'PTH',  # Use Pathlib
+    'PYI',  # Stub files
+    'Q',    # Quotes
+    'RET',  # Return
+    'RUF',  # Ruff
+    'RSE',  # Raise
+    'S',    # Bandit
+    'SIM',  # Code simplification
+    'SLF',  # Private member access
+    'SLOT', # __slots__
+    'T10',  # Debugger
+    # 'T20',  # Print - disabled because we are implementing a CLI and need to use print
+    'TCH',  # Type checking
+    'TID',  # Tidy imports
+    'TRY',  # Exception handling
+    'UP',   # Pyupgrade
+    'W',    # Warnings
+    'YTT',  # sys.version
+]
+
+# Allow automatic fixes for the following
+extend-safe-fixes = [
+    "TC002"  # Type checking blocks
+]
+
+ignore = [
+    'D203',    # One blank line before class docstring
+    'D212',    # Multi-line summary first line
+    'PLR0913', # Too many arguments
+    'Q000',    # Single quotes found but double quotes preferred
+    'F405',    # Star imports
+    'F403',    # Star imports
+    'D200',    # One-line docstring should fit on one line
+    'S101',    # Assert statements
+    'RET505',  # Unnecessary `elif` after `return` statement
+    'RET506',  # Unnecessary `else` after `raise` statement
+    'S311',    # Allow use of `random` module
+    'TRY003',  # Inline exception messages - Redundant with EM101
+    'COM812',  # Missing trailing commas - incompatible with formatter
+    'ISC001',  # Single line implicit string concatenation - incompatible with formatter
+    'TRY301',  # Don't call raise within a try block -- can I help it if other libraries don't use exceptions??
+    'TRY300',  # Returns within try blocks
+    'PLR2004', # Magic value used in comparison
+    'ANN401',  # Allow typing.any
+    'UP007',   # Allow old style union annotations (typing.Optional/typing.Union).  Typer does not support the new style ones.
+    'PYI025',  # Allow using collections.abc.Set
+    'SIM102',  # Allow multiple nested if statements.  Sometimes it's nice for readability
+    'UP031',   # Allow percent formatting, it can be useful sometimes!
+    'PLC0414', # Allow 'import x as x', needed for exporting type names
+    'C901',    # Complexity
+    'PLR0912', # Too many branches
+]
+
+[tool.basedpyright]
+
+reportUnusedCallResult = false
+
+# Allow usage of Any
+reportAny = false
+reportExplicitAny = false
+
+# Enable intelligent detection of invalid class overrides
+reportUnannotatedClassAttribute = false
+reportIncompatibleUnannotatedOverride = true
+
+[tool.pytest]
+filterwarnings = ["error"]
