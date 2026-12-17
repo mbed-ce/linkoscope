@@ -221,9 +221,10 @@ def parse_mapfile(file_desc: TextIO) -> MapFile:
     # section name for later.
     current_output_section_name = "unknown"
     current_input_section_name = "unknown"
+    most_recent_input_section: InputSection | None = None
 
     output_sections: dict[str, OutputSection] = {}
-    input_sections: dict[str, InputSection] = {}
+    input_sections: list[InputSection] = []
 
     seen_mem_map_header = False
 
@@ -262,7 +263,7 @@ def parse_mapfile(file_desc: TextIO) -> MapFile:
 
                 if object_name or symbol_size:
                     # Input section part 2 found.  Add section
-                    input_sections[current_input_section_name] = InputSection(
+                    most_recent_input_section = InputSection(
                         name=current_input_section_name,
                         object_file_name=object_name,
                         archive_file_name=archive_name,
@@ -270,14 +271,17 @@ def parse_mapfile(file_desc: TextIO) -> MapFile:
                         size=symbol_size,
                         output_section=current_output_section_name,
                     )
+                    input_sections.append(most_recent_input_section)
 
                 else:
                     # Check for symbol name
                     symbol_address, symbol_name = parse_symbol_line(line)
                     if symbol_address is not None and symbol_name is not None:
-                        input_sections[current_input_section_name].symbols.append(
-                            (symbol_address, symbol_name.encode("ASCII"))
-                        )
+                        if most_recent_input_section is None:
+                            message = "Symbol name seen without input section!"
+                            raise MapFileParseError(message)
+
+                        most_recent_input_section.symbols.append((symbol_address, symbol_name.encode("ASCII")))
 
         if not seen_mem_map_header:
             message = "Specified file does not appear to be a GNU linker map"

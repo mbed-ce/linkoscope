@@ -17,7 +17,7 @@ def test_simple_gnu_map_file_parsing() -> None:
     """
     parsed = linkoscope.parse_map(THIS_SCRIPT_DIR / "test_simple_gcc_map_file.map")
 
-    assert list(parsed.input_sections.values()) == [
+    assert parsed.input_sections == [
         InputSection(
             name=".text",
             object_file_name="testObj1.obj",
@@ -89,6 +89,15 @@ def test_simple_gnu_map_file_parsing() -> None:
             size=4,
             output_section=".text",
             symbols=[],
+        ),
+        InputSection(
+            name=".text",
+            object_file_name="testObj3.obj",
+            archive_file_name=None,
+            vma=0x1000001C,
+            size=2,
+            output_section=".text",
+            symbols=[(0x1000001C, b"sym8")],
         ),
     ]
 

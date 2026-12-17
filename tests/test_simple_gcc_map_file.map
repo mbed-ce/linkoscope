@@ -37,5 +37,9 @@ Linker script and memory map
 # Section with no symbols
  .text.short2   0x10000018        0x4 foo/bar/libbaz.a(testObj4.o)
 
+# Another symbol in the .text section (same name as above but different object file)
+ .text          0x1000001C        0x2 foo/bar/testObj3.obj
+                0x1000001C                sym8
+
 
 OUTPUT(foo bar)

@@ -2,7 +2,7 @@ import dataclasses
 from typing import Any
 
 
-@dataclasses.dataclass
+@dataclasses.dataclass(frozen=True)
 class InputSection:
     """
     Information about one input section in the linker map file.
@@ -35,7 +35,7 @@ class InputSection:
         Note: This is NOT a dict because multiple symbols can have the same address. """
 
 
-@dataclasses.dataclass
+@dataclasses.dataclass(frozen=True)
 class OutputSection:
     """
     Information about one output section in the linker map file.
@@ -56,18 +56,19 @@ class OutputSection:
 
 @dataclasses.dataclass
 class MapFile:
-    input_sections: dict[str, InputSection]
-    """ Input sections in the map file. """
+    input_sections: list[InputSection]
+    """ Input sections in the map file.
+    Note that this cannot be a dict by name because multiple different input sections may have the same name."""
 
     output_sections: dict[str, OutputSection]
-    """ Output sections in the map file. """
+    """ Output sections in the map file, by name """
 
     def asdict(self) -> dict[str, Any]:
         """
         Convert the parsed map to a dict representation.
         """
         return {
-            "input_sections": {name: dataclasses.asdict(sect) for name, sect in self.input_sections.items()},
+            "input_sections": [dataclasses.asdict(sect) for sect in self.input_sections],
             "output_sections": {name: dataclasses.asdict(sect) for name, sect in self.output_sections.items()},
         }
 
