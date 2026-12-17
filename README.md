@@ -118,43 +118,43 @@ linkoscope.parse_map("/path/to/example_mem.map")
 yielding:
 ```python
 MapFile(
-    input_sections={
-        "*fill*": InputSection(
+    input_sections=[
+        InputSection(
+            name=".text",
+            object_file_name="testObj1.obj",
+            archive_file_name=None,
+            vma=0x10000000,
+            size=4,
+            output_section=".text",
+            symbols=[(0x10000000, b"sym1"), (0x10000002, b"sym2")],
+        ),
+        InputSection(
+            name=".text.otherTextSection",
+            object_file_name="testObj2.o",
+            archive_file_name=None,
+            vma=0x10000004,
+            size=3,
+            output_section=".text",
+            symbols=[(0x10000004, b"sym3")],
+        ),
+        InputSection(
             name="*fill*",
             object_file_name=None,
             archive_file_name=None,
-            vma=268435463,
+            vma=0x10000007,
             size=1,
             output_section=".text",
             symbols=[],
         ),
-        ".text": InputSection(
-            name=".text",
-            object_file_name="testObj1.obj",
-            archive_file_name=None,
-            vma=268435456,
-            size=4,
-            output_section=".text",
-            symbols=[(268435456, b"sym1"), (268435458, b"sym2")],
-        ),
-        ".text.otherTextSection": InputSection(
-            name=".text.otherTextSection",
-            object_file_name="testObj2.o",
-            archive_file_name=None,
-            vma=268435460,
-            size=3,
-            output_section=".text",
-            symbols=[(268435460, b"sym3")],
-        ),
-        ".text.yetAnotherInputSection": InputSection(
+        InputSection(
             name=".text.yetAnotherInputSection",
             object_file_name="testObj3.o",
             archive_file_name="libbaz.a",
-            vma=268435464,
+            vma=0x1000008,
             size=4,
             output_section=".text",
-            symbols=[(268435464, b"sym4")],
-        ),
+            symbols=[(0x1000008, b"sym4")],
+        
     },
     output_sections={".text": OutputSection(name=".text", vma_to_lma_offset=0)},
 )
