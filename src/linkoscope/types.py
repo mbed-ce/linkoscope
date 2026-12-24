@@ -1,4 +1,5 @@
 import dataclasses
+import pathlib
 from typing import Any
 
 
@@ -20,6 +21,20 @@ class InputSection:
 
     archive_file_name: str | None
     """ If this section is from an object in an archive file, this gives the name (with extension) of the archive file. """
+
+    object_file_path: pathlib.PurePath | None
+    """ Full path to the object file, if known.
+    Note: This might be a relative or absolute path depending on how your linker was invoked, and whether the object
+    comes from a toolchain library or from the codebase being linked.
+    Note: This is generally only known for object files passed to the linker directly, rather than via an archive
+    file.
+    """
+
+    archive_file_path: pathlib.PurePath | None
+    """ Full path to the archive file, if known and the section comes from an archive file.
+    Note: This might be a relative or absolute path depending on how your linker was invoked, and whether the archive
+    comes from a toolchain library or from the codebase being linked.
+    """
 
     vma: int
     """ The VMA of this section (address it will be at when the app runs) """

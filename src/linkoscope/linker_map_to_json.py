@@ -10,15 +10,20 @@ from linkoscope.linkoscope import ToolchainType, parse_map
 app = cyclopts.App()
 
 
-class JSONEncoderAllowingBytes(json.JSONEncoder):
+class CustomJSONEncoder(json.JSONEncoder):
     """
-    JSON encoder that encodes bytes objects as UTF-8 using backslash replace in the event of invalid UTF-8
+    Custom JSON encoder for linkoscope.
+
+    Encodes bytes objects as UTF-8 using backslash replace in the event of invalid UTF-8,
+    and knows how to serialize pathlib objects.
     """
 
     @override
     def default(self, o: Any) -> Any:
         if isinstance(o, bytes):
             return o.decode("utf-8", errors="backslashreplace")
+        if isinstance(o, pathlib.PurePath):
+            return str(o)
         else:
             return super().default(o)
 
@@ -45,7 +50,7 @@ def linker_map_to_json(
     parsed_map = parse_map(map_file, toolchain)
 
     with output_file.open("w", encoding="utf-8") as output_file_stream:
-        json.dump(parsed_map.asdict(), output_file_stream, indent=4, cls=JSONEncoderAllowingBytes)
+        json.dump(parsed_map.asdict(), output_file_stream, indent=4, cls=CustomJSONEncoder)
 
 
 def main() -> None:

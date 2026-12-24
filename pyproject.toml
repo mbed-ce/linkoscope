@@ -1,6 +1,6 @@
 [project]
 name = "linkoscope"
-version = "0.2.0"
+version = "0.3.0"
 description = "A simple, friendly linker map file parser. Lets you examine how the linker linked your application."
 readme = "README.md"
 authors = [

@@ -54,8 +54,8 @@ from linkoscope.types import InputSection, MapFile, MapFileParseError, OutputSec
 import re
 from typing import TextIO
 
-RE_OBJECT_FILE = re.compile(r"^.+?([^ ]+\.o(?:bj)?)$")
-RE_LIBRARY_OBJECT = re.compile(r"^.*(lib.+\.a)\((.+\.o(?:bj)?)\)$")
+RE_OBJECT_FILE = re.compile(r"^([^ ]+\.o(?:bj)?)$")
+RE_LIBRARY_OBJECT = re.compile(r"^([^ ]+lib.+\.a)\((.+\.o(?:bj)?)\)$")
 RE_STD_SECTION = re.compile(r"^ .*0x(\w{8,16})\s+0x(\w+)\s(.+)$")
 RE_FILL_SECTION = re.compile(r" *\*fill\*\s+0x(\w{8,16})\s+0x(\w+).*$")
 RE_TRANS_FILE = re.compile(r"^(.+\/|.+\.ltrans.o(bj)?)$")
@@ -88,6 +88,9 @@ RE_INPUT_SECTION_NAME = re.compile(r"^ ((?:\.?\w+(?:\.\w+)*)|(?:\*fill\*))")
 # 1 = address (hex, no 0x)
 # 2 = symbol name
 RE_SYMBOL_IN_SECTION = re.compile(r"^ +0x(\w{8,16}) +(\w+)$")
+
+# Checks if a path looks like an absolute Windows path
+RE_LOOKS_LIKE_ABSOLUTE_WINDOWS_PATH = re.compile(r"^[A-Z]:[/\\]")
 
 
 def check_new_output_section(line: str) -> tuple[str, int] | None:
@@ -139,35 +142,50 @@ def check_input_section(line: str) -> str | None:
     return match.group(1)
 
 
-def parse_object_name(line: str) -> tuple[str | None, str | None]:
+def _string_to_path(string: str) -> pathlib.PurePath:
+    """
+    Convert a string to a path object. Uses heuristic to try and detect Windows-style paths.
+    """
+    if "\\" in string or RE_LOOKS_LIKE_ABSOLUTE_WINDOWS_PATH.match(string):
+        return pathlib.PureWindowsPath(string)
+    else:
+        return pathlib.PurePosixPath(string)
+
+
+def parse_object_name(line: str) -> tuple[pathlib.PurePath | None, str | None, pathlib.PurePath | None, str | None]:
     """
     Parse a path to object file
 
     Positional arguments:
     line - the path to parse the object and module name from
 
-    return value - (object file name, archive file name)
+    return value - (object file path, object file name, archive file path, archive file name)
     """
     if re.match(RE_TRANS_FILE, line):
-        return None, None
+        return None, None, None, None
 
     test_re_loose_obj_file_name = re.match(RE_OBJECT_FILE, line)
 
     if test_re_loose_obj_file_name:
-        return pathlib.PurePosixPath(test_re_loose_obj_file_name.group(1)).name, None
+        obj_path = _string_to_path(test_re_loose_obj_file_name.group(1))
+        return obj_path, obj_path.name, None, None
 
     else:
         test_re_obj_name = re.match(RE_LIBRARY_OBJECT, line)
 
         if test_re_obj_name:
-            return test_re_obj_name.group(2), test_re_obj_name.group(1)
+            archive_path = _string_to_path(test_re_obj_name.group(1))
+            obj_name = test_re_obj_name.group(2)
+            return None, obj_name, archive_path, archive_path.name
         else:
             if not line.startswith("LONG") and not line.startswith("BYTE") and not line.startswith("linker stubs"):
                 warnings.warn(f"Unknown object name found in GCC map file: {line}", stacklevel=2)
-            return None, None
+            return None, None, None, None
 
 
-def parse_section(line: str) -> tuple[str | None, str | None, int, int]:
+def parse_section(
+    line: str,
+) -> tuple[pathlib.PurePath | None, str | None, pathlib.PurePath | None, str | None, int, int]:
     """
     Parse data from a section of gcc map file describing one symbol in the code.
 
@@ -184,17 +202,17 @@ def parse_section(line: str) -> tuple[str | None, str | None, int, int]:
     if is_fill:
         o_start_addr = int(is_fill.group(1), 16)
         o_size = int(is_fill.group(2), 16)
-        return None, None, o_start_addr, o_size
+        return None, None, None, None, o_start_addr, o_size
 
     is_section = re.match(RE_STD_SECTION, line)
     if is_section:
         o_start_addr = int(is_section.group(1), 16)
         o_size = int(is_section.group(2), 16)
         if o_size:
-            o_name, a_name = parse_object_name(is_section.group(3))
-            return o_name, a_name, o_start_addr, o_size
+            o_path, o_name, a_path, a_name = parse_object_name(is_section.group(3))
+            return o_path, o_name, a_path, a_name, o_start_addr, o_size
 
-    return None, None, 0, 0
+    return None, None, None, None, 0, 0
 
 
 def parse_symbol_line(line: str) -> tuple[int | None, str | None]:
@@ -259,14 +277,18 @@ def parse_mapfile(file_desc: TextIO) -> MapFile:
                     current_input_section_name = next_input_section
 
                 # Check for input section part 2 (might be on same line or next line)
-                object_name, archive_name, symbol_start_addr, symbol_size = parse_section(line)
+                object_path, object_name, archive_path, archive_name, symbol_start_addr, symbol_size = parse_section(
+                    line
+                )
 
                 if object_name or symbol_size:
                     # Input section part 2 found.  Add section
                     most_recent_input_section = InputSection(
                         name=current_input_section_name,
                         object_file_name=object_name,
+                        object_file_path=object_path,
                         archive_file_name=archive_name,
+                        archive_file_path=archive_path,
                         vma=symbol_start_addr,
                         size=symbol_size,
                         output_section=current_output_section_name,

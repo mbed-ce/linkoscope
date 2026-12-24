@@ -21,7 +21,9 @@ def test_simple_gnu_map_file_parsing() -> None:
         InputSection(
             name=".text",
             object_file_name="testObj1.obj",
+            object_file_path=pathlib.PurePosixPath("foo/bar/testObj1.obj"),
             archive_file_name=None,
+            archive_file_path=None,
             vma=0x10000000,
             size=4,
             output_section=".text",
@@ -30,7 +32,9 @@ def test_simple_gnu_map_file_parsing() -> None:
         InputSection(
             name=".text.longInputSectionName",
             object_file_name="testObj2.o",
+            object_file_path=pathlib.PurePosixPath("foo/bar/testObj2.o"),
             archive_file_name=None,
+            archive_file_path=None,
             vma=0x10000004,
             size=3,
             output_section=".text",
@@ -39,7 +43,9 @@ def test_simple_gnu_map_file_parsing() -> None:
         InputSection(
             name="*fill*",
             object_file_name=None,
+            object_file_path=None,
             archive_file_name=None,
+            archive_file_path=None,
             vma=0x10000007,
             size=1,
             output_section=".text",
@@ -48,7 +54,9 @@ def test_simple_gnu_map_file_parsing() -> None:
         InputSection(
             name=".text.longInputSectionName2",
             object_file_name="testObj3.o",
+            object_file_path=None,
             archive_file_name="libbaz.a",
+            archive_file_path=pathlib.PurePosixPath("foo/bar/libbaz.a"),
             vma=0x10000008,
             size=4,
             output_section=".text",
@@ -57,7 +65,9 @@ def test_simple_gnu_map_file_parsing() -> None:
         InputSection(
             name=".text.shortSec",
             object_file_name="testObj4.o",
+            object_file_path=None,
             archive_file_name="libbaz.a",
+            archive_file_path=pathlib.PurePosixPath("foo/bar/libbaz.a"),
             vma=0x1000000C,
             size=4,
             output_section=".text",
@@ -66,7 +76,9 @@ def test_simple_gnu_map_file_parsing() -> None:
         InputSection(
             name=".text.optimizedFunc.part.0",
             object_file_name="testObj2.o",
+            object_file_path=pathlib.PurePosixPath("foo/bar/testObj2.o"),
             archive_file_name=None,
+            archive_file_path=None,
             vma=0x10000010,
             size=4,
             output_section=".text",
@@ -75,7 +87,9 @@ def test_simple_gnu_map_file_parsing() -> None:
         InputSection(
             name="CodeQuickAccess.ramFunc",
             object_file_name="testObj2.o",
+            object_file_path=pathlib.PurePosixPath("foo/bar/testObj2.o"),
             archive_file_name=None,
+            archive_file_path=None,
             vma=0x10000014,
             size=4,
             output_section=".text",
@@ -84,7 +98,9 @@ def test_simple_gnu_map_file_parsing() -> None:
         InputSection(
             name=".text.short2",
             object_file_name="testObj4.o",
+            object_file_path=None,
             archive_file_name="libbaz.a",
+            archive_file_path=pathlib.PurePosixPath("foo/bar/libbaz.a"),
             vma=0x10000018,
             size=4,
             output_section=".text",
@@ -93,7 +109,9 @@ def test_simple_gnu_map_file_parsing() -> None:
         InputSection(
             name=".text",
             object_file_name="testObj3.obj",
+            object_file_path=pathlib.PureWindowsPath("C:/foo/bar/testObj3.obj"),
             archive_file_name=None,
+            archive_file_path=None,
             vma=0x1000001C,
             size=2,
             output_section=".text",

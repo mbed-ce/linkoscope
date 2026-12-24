@@ -48,6 +48,12 @@ Lorem Ipsum dolor sit amet.
 
 _______________________________________________________________________________
 
+## [0.3.0] - 2026-12-23
+
+- Add support for parsing object and archive file full paths, if present in the map file.
+
+_______________________________________________________________________________
+
 ## [0.2.0] - 2026-12-17
 
 - Handle input sections with the same name in different object files
