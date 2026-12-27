@@ -93,7 +93,7 @@ RE_SYMBOL_IN_SECTION = re.compile(r"^ +0x(\w{8,16}) +(\w+)$")
 RE_LOOKS_LIKE_ABSOLUTE_WINDOWS_PATH = re.compile(r"^[A-Z]:[/\\]")
 
 
-def check_new_output_section(line: str) -> tuple[str, int] | None:
+def check_new_output_section(line: str) -> tuple[str, int | None] | None:
     """
     Check whether a new output section in a map file has been detected
 
@@ -116,12 +116,7 @@ def check_new_output_section(line: str) -> tuple[str, int] | None:
         if not match:
             return None
         section_name = match.group(1)
-        load_addr_offset = 0
-
-    # Strangely, GCC still generates load address info for sections that are not loaded, such as .bss.
-    # For now, suppress this for all sections other than .data.
-    if section_name != ".data":
-        load_addr_offset = 0
+        load_addr_offset = None
 
     return section_name, load_addr_offset
 
@@ -263,12 +258,12 @@ def parse_mapfile(file_desc: TextIO) -> MapFile:
             #    of the input section)
             # - A symbol declared in this input section
 
-            next_section = check_new_output_section(line)
-            if next_section is not None:
+            output_section_info = check_new_output_section(line)
+            if output_section_info is not None:
                 # Output section
-                current_output_section_name = next_section[0]
+                current_output_section_name = output_section_info[0]
                 output_sections[current_output_section_name] = OutputSection(
-                    current_output_section_name, next_section[1]
+                    current_output_section_name, output_section_info[1]
                 )
             else:
                 next_input_section = check_input_section(line)

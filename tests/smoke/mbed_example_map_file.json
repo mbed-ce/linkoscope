@@ -16126,47 +16126,47 @@
     "output_sections": {
         ".interrupts": {
             "name": ".interrupts",
-            "vma_to_lma_offset": 0
+            "vma_to_lma_offset": null
         },
         ".text": {
             "name": ".text",
-            "vma_to_lma_offset": 0
+            "vma_to_lma_offset": null
         },
         ".vfp11_veneer": {
             "name": ".vfp11_veneer",
-            "vma_to_lma_offset": 0
+            "vma_to_lma_offset": null
         },
         ".v4_bx": {
             "name": ".v4_bx",
-            "vma_to_lma_offset": 0
+            "vma_to_lma_offset": null
         },
         ".iplt": {
             "name": ".iplt",
-            "vma_to_lma_offset": 0
+            "vma_to_lma_offset": null
         },
         ".ARM": {
             "name": ".ARM",
-            "vma_to_lma_offset": 0
+            "vma_to_lma_offset": null
         },
         ".ctors": {
             "name": ".ctors",
-            "vma_to_lma_offset": 0
+            "vma_to_lma_offset": null
         },
         ".dtors": {
             "name": ".dtors",
-            "vma_to_lma_offset": 0
+            "vma_to_lma_offset": null
         },
         ".preinit_array": {
             "name": ".preinit_array",
-            "vma_to_lma_offset": 0
+            "vma_to_lma_offset": null
         },
         ".init_array": {
             "name": ".init_array",
-            "vma_to_lma_offset": 0
+            "vma_to_lma_offset": null
         },
         ".fini_array": {
             "name": ".fini_array",
-            "vma_to_lma_offset": 0
+            "vma_to_lma_offset": null
         },
         ".data": {
             "name": ".data",
@@ -16174,23 +16174,23 @@
         },
         ".bss": {
             "name": ".bss",
-            "vma_to_lma_offset": 0
+            "vma_to_lma_offset": -536802624
         },
         ".heap": {
             "name": ".heap",
-            "vma_to_lma_offset": 0
+            "vma_to_lma_offset": -536802624
         },
         ".stack": {
             "name": ".stack",
-            "vma_to_lma_offset": 0
+            "vma_to_lma_offset": -536802624
         },
         "m_usb_bdt": {
             "name": "m_usb_bdt",
-            "vma_to_lma_offset": 0
+            "vma_to_lma_offset": null
         },
         ".heap_0": {
             "name": ".heap_0",
-            "vma_to_lma_offset": 0
+            "vma_to_lma_offset": null
         }
     }
 }

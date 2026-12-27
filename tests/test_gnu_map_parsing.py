@@ -119,7 +119,10 @@ def test_simple_gnu_map_file_parsing() -> None:
         ),
     ]
 
-    assert list(parsed.output_sections.values()) == [OutputSection(name=".text", vma_to_lma_offset=0)]
+    assert list(parsed.output_sections.values()) == [
+        OutputSection(name=".text", vma_to_lma_offset=None),
+        OutputSection(name=".data", vma_to_lma_offset=-0x1FFD64C0),
+    ]
 
 
 def test_empty_file_raises_error() -> None:

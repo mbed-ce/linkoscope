@@ -66,6 +66,9 @@ class OutputSection:
     VMA to LMA offset of the output section, if known.
 
     Note that toolchains other than GNU may not include this information in the map file.
+    Also note that, with GNU toolchain, this can sometimes be set for sections where it doesn't make sense,
+    e.g. .bss and heap/stack sections. Additional logic outside of the memory map parser may be required to
+    determine which sections _actually_ have initializer data at an LMA.
     """
 
 

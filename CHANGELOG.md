@@ -48,6 +48,13 @@ Lorem Ipsum dolor sit amet.
 
 _______________________________________________________________________________
 
+## [0.3.1] - 2026-12-27
+
+- Fix 0 being used instead of None for `vma_to_lma_offset` (not complying with the type annotation).
+- Don't manually override `vma_to_lma_offset` to 0 for non-.data sections, prefer to document this limitation
+
+_______________________________________________________________________________
+
 ## [0.3.0] - 2026-12-23
 
 - Add support for parsing object and archive file full paths, if present in the map file.
