@@ -67,7 +67,9 @@ OBJECT_EXTENSIONS = (".o", ".obj")
 # 2 = in-memory address, hex, no 0x
 # 3 = section size
 # 4 = load address, i.e. where is the data for this section stored in flash
-RE_OUTPUT_SECTION_WITH_LOAD_ADDRESS = re.compile(r"^(\.?\w+) +0x([0-9a-f]+) +0x([0-9a-f]+) +load address +0x([0-9a-f]+)")
+RE_OUTPUT_SECTION_WITH_LOAD_ADDRESS = re.compile(
+    r"^(\.?\w+) +0x([0-9a-f]+) +0x([0-9a-f]+) +load address +0x([0-9a-f]+)"
+)
 
 # Parses a line beginning a new output section in the map file which does not have a load address
 # Groups:
