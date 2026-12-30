@@ -67,15 +67,15 @@ OBJECT_EXTENSIONS = (".o", ".obj")
 # 2 = in-memory address, hex, no 0x
 # 3 = section size
 # 4 = load address, i.e. where is the data for this section stored in flash
-RE_OUTPUT_SECTION_WITH_LOAD_ADDRESS = re.compile(r"^(.\w+) +0x([0-9a-f]+) +0x([0-9a-f]+) +load address +0x([0-9a-f]+)")
+RE_OUTPUT_SECTION_WITH_LOAD_ADDRESS = re.compile(r"^(\.?\w+) +0x([0-9a-f]+) +0x([0-9a-f]+) +load address +0x([0-9a-f]+)")
 
-# Parses a line beginning a new output section in the map file does not have a load address
+# Parses a line beginning a new output section in the map file which does not have a load address
 # Groups:
 # 1 = section name, including dot
 # 2 = in-memory address, hex, no 0x
 # 3 = section size
 # 4 = load address, i.e. where is the data for this section stored in flash
-RE_OUTPUT_SECTION_NO_LOAD_ADDRESS = re.compile(r"^(.\w+) +0x([0-9a-f]+) +0x([0-9a-f]+)")
+RE_OUTPUT_SECTION_NO_LOAD_ADDRESS = re.compile(r"^(\.?\w+) +0x([0-9a-f]+) +0x([0-9a-f]+)")
 
 # Gets the input section name from the line, if it exists.
 # Input section names are always indented 1 space and may or may not begin with a dot.

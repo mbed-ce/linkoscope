@@ -48,6 +48,12 @@ Lorem Ipsum dolor sit amet.
 
 _______________________________________________________________________________
 
+## [0.3.2] - 2026-12-30
+
+- Correctly parse output section names that do not begin with a dot
+
+_______________________________________________________________________________
+
 ## [0.3.1] - 2026-12-27
 
 - Fix 0 being used instead of None for `vma_to_lma_offset` (not complying with the type annotation).
